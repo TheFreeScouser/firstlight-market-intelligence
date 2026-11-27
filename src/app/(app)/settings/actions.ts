@@ -171,3 +171,49 @@ export async function createDemoWorkspace() {
     return orgId;
   });
 }
+
+/**
+ * Make one tiny structured call to each configured model so the user can
+ * confirm keys, model names and free-tier access before running research.
+ */
+export async function testAiConnection() {
+  return attempt(async () => {
+    const s = await requireAdmin();
+    await rateLimit(`ai-test:${s.userId}`, 10, 3600);
+    const { getOrgSettings } = await import("@/lib/org-data");
+    const { resolveModels } = await import("@/lib/settings");
+    const { getAiProvider } = await import("@/lib/ai/registry");
+    const { tokenCostGbp } = await import("@/lib/domain/cost");
+    const settings = await getOrgSettings(s.org.id);
+    const models = resolveModels(settings.ai);
+    const schema = z.object({ status: z.string(), sum: z.number() });
+    const results: { tier: string; model: string; ok: boolean; detail: string }[] = [];
+    let provider;
+    try {
+      provider = getAiProvider(settings.ai.provider);
+    } catch (e) {
+      return [{ tier: "provider", model: settings.ai.provider, ok: false, detail: e instanceof Error ? e.message : String(e) }];
+    }
+    for (const [tier, model] of [["Extraction", models.extraction], ["Synthesis", models.synthesis]] as const) {
+      const started = Date.now();
+      try {
+        const r = await provider.generateStructured({
+          system: "You are a connectivity test. Reply with the requested JSON only.",
+          user: 'Return {"status":"ok","sum":N} where N is 2+3.',
+          schema,
+          schemaName: "connection_test",
+          model,
+          maxTokens: 2000,
+          effort: "low",
+        });
+        const cost = tokenCostGbp(r.model, r.inputTokens, r.outputTokens, settings.ai.priceOverrides);
+        await createAdminClient().from("mi_api_usage").insert({ org_id: s.org.id, provider: settings.ai.provider, model: r.model, kind: "llm", operation: "connection_test", input_tokens: r.inputTokens, output_tokens: r.outputTokens, cost_gbp: cost });
+        const correct = r.data.sum === 5 ? "" : " (answered, but incorrectly)";
+        results.push({ tier, model, ok: true, detail: `Responded in ${((Date.now() - started) / 1000).toFixed(1)}s as ${r.model}${correct}.` });
+      } catch (e) {
+        results.push({ tier, model, ok: false, detail: e instanceof Error ? e.message.slice(0, 400) : String(e) });
+      }
+    }
+    return results;
+  });
+}

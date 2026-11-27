@@ -103,3 +103,42 @@ describe("Gemini provider (request contract)", () => {
     expect((calls[0].body.generationConfig as { responseMimeType: string }).responseMimeType).toBe("application/json");
   });
 });
+
+describe("Gemini free-tier resilience", () => {
+  it("falls back to prompt-described JSON when the response schema field is rejected", async () => {
+    process.env.GEMINI_API_KEY = "g-test";
+    let n = 0;
+    const calls = capture(() => {
+      n++;
+      return n === 1
+        ? Response.json({ error: { code: 400, message: 'Invalid JSON payload received. Unknown name "responseJsonSchema"' } }, { status: 400 })
+        : Response.json({ candidates: [{ content: { parts: [{ text: '{"answer":"z","score":2}' }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 2 } });
+    });
+    const res = await new GeminiProvider().generateStructured(req("gemini-2.5-flash"));
+    expect(res.data).toEqual({ answer: "z", score: 2 });
+    expect(calls).toHaveLength(2);
+    const second = calls[1].body as { generationConfig: Record<string, unknown>; contents: { parts: { text: string }[] }[] };
+    expect(second.generationConfig.responseJsonSchema).toBeUndefined();
+    expect(second.contents[0].parts[0].text).toContain("JSON Schema");
+  });
+
+  it("does not fall back for unrelated bad requests", async () => {
+    process.env.GEMINI_API_KEY = "g-test";
+    const calls = capture(() => Response.json({ error: { code: 400, message: "API key not valid for model" } }, { status: 400 }));
+    await expect(new GeminiProvider().generateStructured(req("gemini-2.5-flash"))).rejects.toMatchObject({ kind: "bad_request" });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("reports quota exhaustion with Google's requested retry delay", async () => {
+    process.env.GEMINI_API_KEY = "g-test";
+    capture(() =>
+      Response.json(
+        { error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "Quota exceeded", details: [{ "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "31s" }] } },
+        { status: 429 },
+      ),
+    );
+    const err = await new GeminiProvider().generateStructured(req("gemini-2.5-flash")).catch((e) => e);
+    expect(err).toMatchObject({ kind: "rate_limit", retryable: true, retryAfterMs: 31_000 });
+    expect(err.message).toMatch(/free-tier quota/);
+  });
+});

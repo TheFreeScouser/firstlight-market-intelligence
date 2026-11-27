@@ -28,10 +28,21 @@ export function parseAndValidate<S extends z.ZodType>(
   return parsed.data;
 }
 
-export function errorForStatus(provider: string, status: number, body: string): AiError {
+/** Parse a provider retry hint: Retry-After seconds, or Google's RetryInfo "retryDelay": "30s". */
+export function parseRetryAfterMs(body: string, retryAfterHeader?: string | null): number | null {
+  const header = Number(retryAfterHeader);
+  if (retryAfterHeader && Number.isFinite(header) && header >= 0) return header * 1000;
+  const m = body.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/);
+  return m ? Math.round(Number(m[1]) * 1000) : null;
+}
+
+export function errorForStatus(provider: string, status: number, body: string, retryAfterHeader?: string | null): AiError {
   const snippet = body.slice(0, 300);
   if (status === 401 || status === 403) return new AiError("auth", `${provider} rejected the API key.`);
-  if (status === 429) return new AiError("rate_limit", `${provider} rate limit reached.`);
+  if (status === 429) {
+    const quota = /quota|per day|PerDay|RESOURCE_EXHAUSTED/i.test(body) ? ` ${snippet}` : "";
+    return new AiError("rate_limit", `${provider} rate limit or free-tier quota reached.${quota}`, { retryAfterMs: parseRetryAfterMs(body, retryAfterHeader) });
+  }
   if (status >= 500) return new AiError("transient", `${provider} server error ${status}.`);
   return new AiError("bad_request", `${provider} rejected the request (${status}): ${snippet}`);
 }

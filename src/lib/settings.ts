@@ -11,7 +11,7 @@ import type { AiProviderId } from "@/lib/ai/types";
 export const MODEL_DEFAULTS: Record<AiProviderId, { extraction: string; synthesis: string }> = {
   anthropic: { extraction: "claude-haiku-5-5", synthesis: "claude-opus-5-5" },
   openai: { extraction: "gpt-5-mini", synthesis: "gpt-5" },
-  gemini: { extraction: "gemini-2.5-flash", synthesis: "gemini-2.5-pro" },
+  gemini: { extraction: "gemini-2.5-flash", synthesis: "gemini-2.5-flash" },
   test: { extraction: "test-extraction", synthesis: "test-synthesis" },
 };
 

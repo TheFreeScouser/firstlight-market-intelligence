@@ -39,13 +39,16 @@ export class AiError extends Error {
   readonly retryable: boolean;
   readonly inputTokens: number;
   readonly outputTokens: number;
-  constructor(kind: AiErrorKind, message: string, opts: { inputTokens?: number; outputTokens?: number } = {}) {
+  /** Provider-requested wait before retrying (rate limits), if given. */
+  readonly retryAfterMs: number | null;
+  constructor(kind: AiErrorKind, message: string, opts: { inputTokens?: number; outputTokens?: number; retryAfterMs?: number | null } = {}) {
     super(message);
     this.name = "AiError";
     this.kind = kind;
     this.retryable = kind === "rate_limit" || kind === "transient" || kind === "invalid_output" || kind === "truncated";
     this.inputTokens = opts.inputTokens ?? 0;
     this.outputTokens = opts.outputTokens ?? 0;
+    this.retryAfterMs = opts.retryAfterMs ?? null;
   }
 }
 

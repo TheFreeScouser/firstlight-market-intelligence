@@ -14,7 +14,7 @@ import { totalWeight } from "@/lib/domain/scoring";
 import type { ModelPrice } from "@/lib/domain/cost";
 import { formatDate, formatGbp, formatNumber, relativeTime } from "@/lib/utils";
 import {
-  createDemoWorkspace, createIntegrationToken, inviteMember, removeMember, revokeIntegrationToken, saveCriteria, updateMemberRole, updateSettings,
+  createDemoWorkspace, createIntegrationToken, testAiConnection, inviteMember, removeMember, revokeIntegrationToken, saveCriteria, updateMemberRole, updateSettings,
 } from "./actions";
 
 type Criterion = { id?: string; key: string; label: string; description: string; weight: number; active: boolean; sort_order: number };
@@ -60,6 +60,7 @@ export function SettingsView(p: Props) {
   const [invite, setInvite] = useState({ email: "", role: "analyst" as "admin" | "analyst" | "viewer" });
   const [tokenName, setTokenName] = useState("FirstLight Outreach");
   const [newToken, setNewToken] = useState<string | null>(null);
+  const [testResults, setTestResults] = useState<{ tier: string; model: string; ok: boolean; detail: string }[] | null>(null);
   const [priceRows, setPriceRows] = useState(Object.entries(p.settings.ai.priceOverrides).map(([model, v]) => ({ model, ...v })));
   const dis = !p.isAdmin || pending;
   const save = (section: Parameters<typeof updateSettings>[0], value: unknown) => run(() => updateSettings(section, value), "Settings saved");
@@ -112,7 +113,21 @@ export function SettingsView(p: Props) {
               <Button size="sm" variant="ghost" disabled={dis} onClick={() => setPriceRows([...priceRows, { model: "", input: 0, output: 0 }])}><Plus />Add price</Button>
               <details className="mt-1 text-xs text-muted"><summary className="cursor-pointer">Built-in price list</summary><ul className="mt-1">{Object.entries(p.defaultPrices).map(([m, v]) => <li key={m} className="font-mono">{m}: ${v.input} / ${v.output}</li>)}</ul><p className="mt-1">Anthropic prices current as of Nov 2026; verify OpenAI/Gemini prices against provider pages.</p></details>
             </div>
-            <Button className="self-start" variant="accent" disabled={dis} onClick={() => save("ai", { ...ai, priceOverrides: Object.fromEntries(priceRows.filter((r) => r.model).map((r) => [r.model, { input: r.input, output: r.output }])) })}>Save AI settings</Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="accent" disabled={dis} onClick={() => save("ai", { ...ai, priceOverrides: Object.fromEntries(priceRows.filter((r) => r.model).map((r) => [r.model, { input: r.input, output: r.output }])) })}>Save AI settings</Button>
+              <Button variant="outline" disabled={dis} onClick={() => run(() => testAiConnection(), "Connection test finished", (r) => { if (r.ok && r.data) setTestResults(r.data); })}>Test connection</Button>
+            </div>
+            <p className="text-[11px] text-muted">Test connection uses the <em>saved</em> settings and makes one tiny request per model.</p>
+            {testResults ? (
+              <ul className="flex flex-col gap-1 text-xs">
+                {testResults.map((t) => (
+                  <li key={t.tier} className="flex items-start gap-2">
+                    <Status ok={t.ok} label={t.ok ? "OK" : "Failed"} />
+                    <span><span className="font-medium">{t.tier}</span> <span className="font-mono">{t.model}</span>: {t.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </CardContent>
         </Card>
         <Card>

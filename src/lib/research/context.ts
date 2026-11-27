@@ -210,7 +210,15 @@ export function createRunContext(admin: AdminClient, job: JobRow, settings: OrgS
         if (ai.kind === "invalid_output") {
           user = `${args.user}\n\nYour previous response did not match the required JSON schema (${ai.message.slice(0, 300)}). Return only valid JSON for the schema.`;
         }
-        if (attempt < 3) await sleep(RETRY_BASE_MS() * 4 ** (attempt - 1));
+        if (attempt < 3) {
+          // Rate limits (e.g. free-tier per-minute quotas) need longer waits than transient errors.
+          const base = RETRY_BASE_MS();
+          const wait =
+            ai.kind === "rate_limit"
+              ? Math.min(60_000, ai.retryAfterMs ?? base * 15 * attempt) * (base === 0 ? 0 : 1)
+              : base * 4 ** (attempt - 1);
+          await sleep(wait);
+        }
       }
     }
     throw lastError instanceof Error ? lastError : new Error(String(lastError));

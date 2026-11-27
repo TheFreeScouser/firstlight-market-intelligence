@@ -38,7 +38,7 @@ export class OpenAiProvider implements AiProvider {
       throw new AiError("transient", `OpenAI connection error: ${err instanceof Error ? err.message : String(err)}`);
     }
     const body = await res.text();
-    if (!res.ok) throw errorForStatus("OpenAI", res.status, body);
+    if (!res.ok) throw errorForStatus("OpenAI", res.status, body, res.headers.get("retry-after"));
     const json = JSON.parse(body) as {
       model: string;
       choices: { message: { content: string | null; refusal?: string | null }; finish_reason: string }[];

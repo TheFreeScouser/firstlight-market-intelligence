@@ -93,7 +93,7 @@ All keys are **server-side environment variables** only. Without them the app ru
 
 | Purpose | Variable | Notes |
 |---|---|---|
-| AI (at least one) | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY` | Choose provider and models in Settings → AI & research. Anthropic defaults: `claude-haiku-5-5` (extraction), `claude-opus-5-5` (synthesis). |
+| AI (at least one) | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY` | Choose provider and models in Settings → AI & research, then click **Test connection**. Anthropic defaults: `claude-haiku-5-5` / `claude-opus-5-5`. Gemini defaults: `gemini-2.5-flash` for both (free-tier friendly; on the free tier set price overrides to 0 and note Google may use free-tier prompts to improve its products). |
 | Web search (recommended) | `TAVILY_API_KEY` / `BRAVE_SEARCH_API_KEY` / `SERPER_API_KEY` | Without one, research uses official UK sources only. |
 | Companies House | `COMPANIES_HOUSE_API_KEY` | Free key; enables registry counts by SIC code. |
 | Email alerts | `RESEND_API_KEY`, `ALERT_EMAIL_FROM` | Optional. |
