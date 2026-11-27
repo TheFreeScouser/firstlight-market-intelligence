@@ -22,6 +22,9 @@ export const DEFAULT_MODEL_PRICES: Record<string, ModelPrice> = {
   "gpt-5-mini": { input: 0.25, output: 2 },
   "gemini-2.5-pro": { input: 1.25, output: 10 },
   "gemini-2.5-flash": { input: 0.3, output: 2.5 },
+  // Offline test provider (automated tests only).
+  "test-extraction": { input: 0.1, output: 0.5 },
+  "test-synthesis": { input: 0.5, output: 2 },
 };
 
 /** Conservative fallback for unknown models so budgets are not silently bypassed. */

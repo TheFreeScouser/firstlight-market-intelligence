@@ -94,8 +94,8 @@ export async function enqueueJob(admin: AdminClient, input: NewJobInput) {
   return { job: data, created: true, estimate, needsApproval };
 }
 
-export async function claimJobs(admin: AdminClient, workerId: string, limit = 1, leaseSeconds = 120): Promise<JobRow[]> {
-  const { data, error } = await admin.rpc("mi_claim_jobs", { p_worker: workerId, p_limit: limit, p_lease_seconds: leaseSeconds });
+export async function claimJobs(admin: AdminClient, workerId: string, limit = 1, leaseSeconds = 120, jobId?: string): Promise<JobRow[]> {
+  const { data, error } = await admin.rpc("mi_claim_jobs", { p_worker: workerId, p_limit: limit, p_lease_seconds: leaseSeconds, ...(jobId ? { p_job: jobId } : {}) });
   if (error) throw new Error(`Claim failed: ${error.message}`);
   return (data ?? []) as JobRow[];
 }

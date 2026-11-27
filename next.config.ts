@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   // little benefit; see docs/adr/0004-dynamic-rendering.md.
   cacheComponents: false,
   poweredByHeader: false,
+  devIndicators: { position: "bottom-right" },
   turbopack: {
     rules: {
       "*.css": {

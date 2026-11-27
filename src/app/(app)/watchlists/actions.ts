@@ -137,7 +137,7 @@ export async function runScheduleNow(id: string) {
       budgetGbp: cfg.budget_gbp ?? null,
       createdBy: s.userId,
     });
-    if (!needsApproval) kickWorker();
+    if (!needsApproval) kickWorker(job.id);
     return job.id;
   });
 }

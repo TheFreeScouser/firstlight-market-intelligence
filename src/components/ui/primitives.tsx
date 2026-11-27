@@ -103,11 +103,12 @@ export function Label({ className, ...props }: React.ComponentProps<"label">) {
 
 export function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-1", className)}>
-      <Label>{label}</Label>
+    // The <label> wraps its control so the label is programmatically associated (accessibility).
+    <label className={cn("flex flex-col gap-1", className)}>
+      <span className="text-xs font-medium text-muted">{label}</span>
       {children}
-      {hint ? <span className="text-[11px] text-muted">{hint}</span> : null}
-    </div>
+      {hint ? <span className="text-[11px] font-normal text-muted">{hint}</span> : null}
+    </label>
   );
 }
 

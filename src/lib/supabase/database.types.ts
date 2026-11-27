@@ -1270,7 +1270,7 @@ isOneToOne: false
 { Args: { "p_org": string }; Returns: boolean
                            },
 "mi_claim_jobs":
-{ Args: { "p_lease_seconds"?: number,"p_limit"?: number,"p_worker": string }; Returns: {
+{ Args: { "p_job"?: string,"p_lease_seconds"?: number,"p_limit"?: number,"p_worker": string }; Returns: {
               "actual_cost_gbp": number,
 "approved_at": string | null,
 "approved_by": string | null,

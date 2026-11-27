@@ -131,7 +131,7 @@ export async function startResearch(_prev: ActionState, formData: FormData): Pro
     budgetGbp: v.budget ?? null,
     createdBy: s.userId,
   });
-  if (!needsApproval) kickWorker();
+  if (!needsApproval) kickWorker(job.id);
   revalidatePath("/markets");
   redirect(`/jobs/${job.id}`);
 }
@@ -145,7 +145,7 @@ export async function approveJobAction(jobId: string, budget?: number) {
   await assertOwned("mi_research_jobs", jobId, s.org.id);
   const b = budget === undefined ? undefined : z.number().min(0.01).max(500).parse(budget);
   const ok = await approveJob(createAdminClient(), s.org.id, jobId, s.userId, b);
-  if (ok) kickWorker();
+  if (ok) kickWorker(jobId);
   revalidatePath(`/jobs/${jobId}`);
   return ok;
   });
@@ -168,7 +168,7 @@ export async function retryJobAction(jobId: string) {
   JobId.parse(jobId);
   await assertOwned("mi_research_jobs", jobId, s.org.id);
   const ok = await retryJob(createAdminClient(), s.org.id, jobId);
-  if (ok) kickWorker();
+  if (ok) kickWorker(jobId);
   revalidatePath(`/jobs/${jobId}`);
   return ok;
   });
@@ -215,7 +215,7 @@ export async function rerunMarket(marketId: string, depth: "quick" | "standard" 
       objective,
       createdBy: s.userId,
     });
-    if (!needsApproval) kickWorker();
+    if (!needsApproval) kickWorker(job.id);
     revalidatePath(`/markets/${id}`);
     return job.id;
   });
