@@ -1,13 +1,13 @@
 name: Research worker tick
 
-# Triggers the app's background worker every 10 minutes so scheduled
+# Triggers the app's background worker hourly so scheduled
 # research and long jobs keep running. Works on any Vercel plan.
 # Requires repository secrets APP_URL (e.g. https://your-app.vercel.app)
 # and CRON_SECRET (same value as the Vercel environment variable).
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 jobs:
