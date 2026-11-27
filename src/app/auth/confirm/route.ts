@@ -17,5 +17,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL(dest, url.origin));
     }
   }
+  // Default Supabase templates use the implicit flow: tokens arrive in the URL
+  // fragment, which only the browser can read. Browsers keep the fragment
+  // across this redirect, so the client page can complete sign-in.
+  if (!tokenHash) return NextResponse.redirect(new URL("/auth-complete", url.origin));
   return NextResponse.redirect(new URL("/login?error=The%20link%20is%20invalid%20or%20has%20expired.", url.origin));
 }

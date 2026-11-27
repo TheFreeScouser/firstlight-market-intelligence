@@ -11,7 +11,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   // Every page is per-user and RLS-filtered, so static prerendering offers
-  // little benefit; see docs/adr/0004-dynamic-rendering.md.
+  // little benefit; see docs/ARCHITECTURE_DECISIONS.md (ADR-004).
   cacheComponents: false,
   poweredByHeader: false,
   devIndicators: { position: "bottom-right" },

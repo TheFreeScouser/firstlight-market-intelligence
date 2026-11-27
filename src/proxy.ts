@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PUBLIC_PATHS = ["/login", "/auth/", "/no-access"];
+const PUBLIC_PATHS = ["/login", "/auth/", "/auth-complete", "/no-access"];
 // Machine endpoints authenticate with their own secrets/tokens.
 const MACHINE_PATHS = ["/api/worker/", "/api/integrations/outreach/feedback"];
 

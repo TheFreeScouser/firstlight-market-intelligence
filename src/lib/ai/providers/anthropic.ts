@@ -26,14 +26,17 @@ export class AnthropicProvider implements AiProvider {
   async generateStructured<S extends z.ZodType>(req: StructuredRequest<S>): Promise<StructuredResponse<z.infer<S>>> {
     const client = this.getClient();
     const fallback = supportsServerFallback(req.model);
+    // create() (not parse()) so the stop reason is inspected before parsing:
+    // a refusal or truncation must not be misreported (and retried) as invalid output.
+    const format = betaZodOutputFormat(req.schema);
     try {
-      const response = await client.beta.messages.parse(
+      const response = await client.beta.messages.create(
         {
           model: req.model,
           max_tokens: req.maxTokens,
           system: req.system,
           messages: [{ role: "user", content: req.user }],
-          output_config: { format: betaZodOutputFormat(req.schema), effort: req.effort ?? "medium" },
+          output_config: { format: { type: format.type, schema: format.schema }, effort: req.effort ?? "medium" },
           ...(fallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
         },
         { signal: req.signal },
@@ -46,10 +49,14 @@ export class AnthropicProvider implements AiProvider {
       if (response.stop_reason === "max_tokens") {
         throw new AiError("truncated", "Model output was truncated at max_tokens.", { inputTokens, outputTokens });
       }
-      if (response.parsed_output === null || response.parsed_output === undefined) {
-        throw new AiError("invalid_output", "Model output did not match the required schema.", { inputTokens, outputTokens });
+      const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+      let data: z.infer<S>;
+      try {
+        data = format.parse(text) as z.infer<S>;
+      } catch (err) {
+        throw new AiError("invalid_output", `Model output did not match the required schema: ${err instanceof Error ? err.message.slice(0, 300) : ""}`, { inputTokens, outputTokens });
       }
-      return { data: response.parsed_output as z.infer<S>, inputTokens, outputTokens, model: response.model };
+      return { data, inputTokens, outputTokens, model: response.model };
     } catch (err) {
       throw mapAnthropicError(err);
     }
