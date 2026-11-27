@@ -103,15 +103,15 @@ No-key official sources: GOV.UK Search API, Contracts Finder, Find a Tender (OCD
 
 ## Deployment (Vercel + Supabase)
 
-1. Create a Supabase project. Apply migrations: `npx supabase link --project-ref <ref>` then `npx supabase db push`.
-2. In Supabase **Authentication → Providers → Email**, disable **"Allow new users to sign up"** (invite-only). Set **Site URL** to your app URL and add `<APP_URL>/auth/confirm` and `<APP_URL>/auth/callback` to redirect URLs.
-3. Optional but recommended: set the **Invite** and **Reset password** email templates to the contents of `supabase/templates/*.html` (token-hash links). The app also handles Supabase's default templates.
-4. Deploy to Vercel with the environment variables from `.env.example` (never set `MI_ENABLE_TEST_PROVIDERS` in deployed environments).
-5. `vercel.json` schedules `/api/worker/tick` every 10 minutes (Vercel Pro). On Hobby (daily crons only), call the endpoint from GitHub Actions, Supabase `pg_cron` + `pg_net`, or any scheduler:
-   ```bash
-   curl -H "Authorization: Bearer $CRON_SECRET" https://<app>/api/worker/tick
-   ```
-6. Create the first owner: run `npm run admin:create` locally with production `.env` values, or invite yourself from the Supabase dashboard with user metadata `{"mi_org_id": "<org id>", "mi_role": "owner"}`.
+No local software is needed; everything is done in the browser.
+
+1. **Supabase:** create a new project (region London). In **SQL Editor**, paste and run `supabase/setup/01-database.sql`.
+2. **Auth settings:** Authentication → Sign In / Providers → Email: turn **off** "Allow new users to sign up". Authentication → URL Configuration: Site URL = your app URL; add `<APP_URL>/auth/confirm` and `<APP_URL>/auth/callback` to Redirect URLs. Optionally paste `supabase/templates/invite.html` and `recovery.html` into the Invite and Reset Password email templates (the app also handles the defaults).
+3. **Owner account:** Authentication → Users → Add user → Create new user (tick *Auto Confirm User*). Then run `supabase/setup/02-make-me-owner.sql` in the SQL Editor with your email filled in.
+4. **Vercel:** import the GitHub repo and add the environment variables from `.env.example` (Supabase URL, publishable key and secret key from Project Settings → API Keys; `APP_URL`; a random 32+ character `CRON_SECRET`; AI and search keys). Never set `MI_ENABLE_TEST_PROVIDERS` in deployed environments.
+5. **Background worker:** `vercel.json` runs `/api/worker/tick` once a day (allowed on every Vercel plan). For runs every 10 minutes, add repository secrets `APP_URL` and `CRON_SECRET` on GitHub (Settings → Secrets and variables → Actions); `.github/workflows/worker-tick.yml` then calls the worker. Jobs you start in the app begin immediately regardless.
+
+CLI alternative: `npx supabase link --project-ref <ref>`, `npx supabase db push`, `npm run admin:create`. After adding a migration, run `npm run db:setup-sql` to regenerate the combined setup file.
 
 ## Running research jobs (worker & schedules)
 

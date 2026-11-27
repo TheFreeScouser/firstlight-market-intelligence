@@ -1,0 +1,30 @@
+name: Research worker tick
+
+# Triggers the app's background worker every 10 minutes so scheduled
+# research and long jobs keep running. Works on any Vercel plan.
+# Requires repository secrets APP_URL (e.g. https://your-app.vercel.app)
+# and CRON_SECRET (same value as the Vercel environment variable).
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Call /api/worker/tick
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "APP_URL / CRON_SECRET secrets not set yet — skipping."
+            exit 0
+          fi
+          code=$(curl -s -o response.json -w "%{http_code}" --max-time 330 \
+            -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/worker/tick")
+          echo "HTTP $code"; head -c 2000 response.json; echo
+          test "$code" = "200"

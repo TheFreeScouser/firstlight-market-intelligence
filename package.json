@@ -17,7 +17,8 @@
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "worker": "tsx --tsconfig tsconfig.json scripts/worker.ts",
     "admin:create": "tsx --tsconfig tsconfig.json scripts/create-admin.ts",
-    "seed:demo": "tsx --tsconfig tsconfig.json scripts/seed-demo.ts"
+    "seed:demo": "tsx --tsconfig tsconfig.json scripts/seed-demo.ts",
+    "db:setup-sql": "bash scripts/build-setup-sql.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
