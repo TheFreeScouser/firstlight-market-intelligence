@@ -1,8 +1,6 @@
 /**
  * Analysis: demand, regulatory, competition, market assessment.
  */
-import { toJson } from "@/lib/json";
-import type { Json } from "@/lib/supabase/database.types";
 import { domainOf } from "@/lib/domain/evidence";
 import { CompetitionSchema, DemandSchema, MarketAssessmentSchema, RegulatorySchema } from "../schemas";
 import { SYSTEM } from "../prompts";

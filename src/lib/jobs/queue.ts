@@ -6,7 +6,6 @@
  */
 import { toJson } from "@/lib/json";
 import type { AdminClient } from "@/lib/supabase/admin";
-import type { Json } from "@/lib/supabase/database.types";
 import { estimateResearchCostGbp, requiresApproval, type ResearchDepth } from "@/lib/domain/cost";
 import { parseSettings, resolveModels, type OrgSettings } from "@/lib/settings";
 import { redactSecrets } from "@/lib/security/untrusted";

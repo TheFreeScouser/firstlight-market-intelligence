@@ -1,7 +1,7 @@
 import { toJson } from "@/lib/json";
 import type { z } from "zod";
 import type { AdminClient } from "@/lib/supabase/admin";
-import type { Database, Json } from "@/lib/supabase/database.types";
+import type { Database } from "@/lib/supabase/database.types";
 import type { OrgSettings } from "@/lib/settings";
 import { resolveModels } from "@/lib/settings";
 import { getAiProvider } from "@/lib/ai/registry";

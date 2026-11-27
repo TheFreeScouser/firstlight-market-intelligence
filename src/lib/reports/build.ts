@@ -6,7 +6,7 @@
  */
 import { toJson } from "@/lib/json";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Json } from "@/lib/supabase/database.types";
+import type { Database } from "@/lib/supabase/database.types";
 import { CLASSIFICATION_LABELS, type ScoreClassification } from "@/lib/domain/scoring";
 import { STAGE_LABELS, evaluateGates, type ValidationStage } from "@/lib/domain/validation";
 import { blueprintEconomics, type BlueprintComponent } from "@/lib/domain/product";

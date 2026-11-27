@@ -3,7 +3,6 @@
  */
 import { toJson } from "@/lib/json";
 import { createHash } from "node:crypto";
-import type { Json } from "@/lib/supabase/database.types";
 import { DEPTH_PROFILES, type ResearchDepth } from "@/lib/domain/cost";
 import { domainOf, verifyQuote } from "@/lib/domain/evidence";
 import { scanForInjection, wrapUntrusted } from "@/lib/security/untrusted";

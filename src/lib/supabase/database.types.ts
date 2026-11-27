@@ -1309,6 +1309,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"mi_find_user_by_email":
+{ Args: { "p_email": string }; Returns: string
+                           },
 "mi_heartbeat_job":
 { Args: { "p_job": string,"p_lease_seconds"?: number,"p_worker": string }; Returns: boolean
                            },
@@ -1317,6 +1320,11 @@ isOneToOne: false
                            },
 "mi_is_member":
 { Args: { "p_org": string }; Returns: boolean
+                           },
+"mi_org_members":
+{ Args: { "p_org": string }; Returns: {
+              "display_name": string,"email": string,"joined_at": string,"last_sign_in_at": string,"role": Database["public"]['Enums']["mi_member_role"],"user_id": string
+            }[]
                            },
 "mi_org_spend":
 { Args: { "p_org": string,"p_since": string }; Returns: number

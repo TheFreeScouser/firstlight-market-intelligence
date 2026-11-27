@@ -3,7 +3,6 @@
  * productisation review.
  */
 import { toJson } from "@/lib/json";
-import type { Json } from "@/lib/supabase/database.types";
 import { isMaterialChange, rescoreOpportunity } from "@/lib/opportunities/rescore";
 import { buildBriefing } from "@/lib/reports/build";
 import type { BlueprintComponent } from "@/lib/domain/product";

@@ -2,7 +2,6 @@
  * Synthesis: opportunities → commercial → red team → finalise → executive report.
  */
 import { toJson } from "@/lib/json";
-import type { Json } from "@/lib/supabase/database.types";
 import { DEPTH_PROFILES, type ResearchDepth } from "@/lib/domain/cost";
 import { CLASSIFICATION_LABELS, type ScoreClassification } from "@/lib/domain/scoring";
 import { rescoreOpportunity } from "@/lib/opportunities/rescore";
